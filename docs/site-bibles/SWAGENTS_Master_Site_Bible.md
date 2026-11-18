@@ -156,3 +156,30 @@ Owner directed SWAGENTS into launch mode: fix documentation drift and the listed
 - Still requires a separate owner decision (not done here): turn on paid checkout, charge cards, provision DNA Front numbers, enable Rakazo/autonomous execution, or post publicly.
 
 **Honest live flags at restart of this window:** `paid_checkout_live=false`, `accounts_live=true`, `autonomous_execution_live=false`, `voice_preview=self-hosted`, `agent_brains_live=true`. Mail delivery for `info@swagents.live` and physical iPad Safari/WebGL acceptance remain as previously documented until independently verified.
+
+
+## Owner decisions — 2026-11-18 America/Chicago
+Recorded from founder answers given 2026-11-18 (early morning America/Chicago). These are standing product rules. They do not, by themselves, authorize turning on paid checkout, charging cards, provisioning phone numbers, or exposing Rakazo in the customer UI.
+
+1. **Rakazo visibility.** Rakazo stays hidden from all users (customers and the public product). Do not show Rakazo as a named feature, badge, or integration in SWAGENTS UI until the owner later revises this.
+
+2. **Rakazo modules / models.** Owner directed that all Rakazo modules be turned on, pending verified access to SWADE-2 and confirmation of what is actually running there. Customer model use is **bring-your-own-key (BYOK) required**, with **free gpt-oss** as the included free option. Do not claim a specific live Rakazo version or a completed module rollout until SWADE-2 access and health checks are verified.
+
+3. **Who launches when.** A 2026-11-17 resolution said to launch for the owner's brands and paying customers at once. On 2026-11-18 the owner directed **"Pause this."** The customer launch is **PAUSED** as of 2026-11-18 America/Chicago. Do not expand a public paid launch on the earlier simultaneous-launch resolution until the owner lifts this pause. This is a documentation/policy record only; the already-live public preview site was not changed for this decision.
+
+4. **Plan gates at launch.** Plans gate **agents** and **Rooms**. Other possible gates (seats, computer minutes, Burst) were not decided in this round.
+
+5. **Staff workspaces.** Every admin/staff person gets an **individual workspace**. Super admins can see all workspaces. Staff are not limited to the Founder workspace only.
+
+6. **SSS Brain.** Customers never use the founder's SSS Brain. New users get **new isolated workspaces** on SSS Brain. Customer knowledge stays in those isolated workspaces (or their own sources), not in the founder SSS Brain.
+
+7. **Model billing.** Combined with (2): BYOK is required for customer-provided models; the included free option is gpt-oss. Who pays for any other included OmniRoute usage beyond that free option was not separately expanded in this round.
+
+8. **Local computer control.** Agents should be able to use a **SWAGENTS-owned custom local-computer experience**, not a Mouse Bot-style UI. This may be built on Desktop Commander. Cloud-computer vs local-computer scope should follow this custom SWAGENTS experience once it is designed and approved; it is not live today.
+
+9. **Default company.** The current **23 KIN are the default company for every customer**, not only for the owner.
+
+10. **Source repo.** Canonical source is the private GitHub repo **https://github.com/swadesoul/swagents** (private). It is no longer local-Git-only.
+
+11. **Team pricing.** Team seats are **bundled as plan add-ons**, not a flat Mouse Bot-style per-member price: **3 members +$10**, **5 members +$20**, **10 members +$50**, **11+ members $5 per seat**. These are owner-approved proposed prices; paid checkout remains off until separately authorized.
+
