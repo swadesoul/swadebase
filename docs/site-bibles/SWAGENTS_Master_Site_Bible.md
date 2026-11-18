@@ -183,3 +183,30 @@ Recorded from founder answers given 2026-11-18 (early morning America/Chicago). 
 
 11. **Team pricing.** Team seats are **bundled as plan add-ons**, not a flat Mouse Bot-style per-member price: **3 members +$10**, **5 members +$20**, **10 members +$50**, **11+ members $5 per seat**. These are owner-approved proposed prices; paid checkout remains off until separately authorized.
 
+
+
+### Follow-up owner answers — later 2026-11-18 America/Chicago
+These refine the decisions recorded earlier the same day. The already-live public preview was not changed in this documentation pass.
+
+12. **When customer launch resumes.** The customer launch stays **PAUSED**. It resumes only when all four of these are true and recorded in SWADEBASE release docs: everything is functional without errors; payments work; there is no mock data; and a promo video exists. None of the four was verified as met at the time of this entry.
+
+13. **Free-tier models.** The free tier is **self-hosted**, and the user may choose from **all open-source LLMs we actually host**. This supersedes the earlier wording that named only free gpt-oss as the included option. A 2026-11-18 inventory on SWADE found Ollama 0.33.3 listening on `127.0.0.1:11434` with two loaded models, **llama3.2:3b** (3.2B, Q4_K_M) and **qwen3:4b** (4.0B, Q4_K_M). No vLLM or standalone llama.cpp service was found (Ollama uses llama-server internally). LiteLLM is configured for those two Ollama models but its container was not running. OmniRoute (`https://omniroute.2.25.96.150.sslip.io/v1/models`, 851 catalog entries) is a multi-provider router on SWADE-2; it lists remote gpt-oss routes (`cfp/openai/gpt-oss-20b`, `cfp/openai/gpt-oss-120b`, `ddgw/tinfoil/gpt-oss-120b`) and many third-party models, but those are not hosted on SWADE itself. gpt-oss was **not** present on the SWADE Ollama host.
+
+14. **Approved plan limits (agents and rooms).** Owner approved the proposed limits. They **match** the SWAGENTS Retool Concept Page. They **differ** from the live public catalog and `swagents.plans` / `server.mjs` fallback, which were not changed in this pass:
+
+| Plan | Approved agents | Approved rooms | Live catalog agents today | Live rooms field |
+| --- | --- | --- | --- | --- |
+| Explorer | 3 | 0 | 1 | none |
+| Personal | 6 | 1 | 3 | none |
+| Creator/Pro | 12 | 3 | 10 | none |
+| Business | all 23 KIN | 10 | 25 | none |
+| Agency/Scale | 23 KIN + 25 custom | 25 | 75 | none |
+
+Every plan still shows all 23 KIN; the limit is how many may be active at once. On the Page, team add-ons start at Creator/Pro (none on Explorer or Personal).
+
+15. **Team add-ons.** Confirmed for use as bundled add-ons: **3 members +$10**, **5 +$20**, **10 +$50**, and **11 or more = $5 for every seat** (so 11 seats = $55). Still proposed prices only; checkout remains off.
+
+16. **SWAGENTS Local platforms.** **Mac and Windows both first.** Whether the first release is founder/staff-only was not decided in this round.
+
+17. **SWADE-2 access for Rakazo verification.** Owner named **SWADEBASE Sam** as the person who can grant access so Rakazo modules can be verified. Access itself was not granted in this pass.
+
