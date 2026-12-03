@@ -8,6 +8,7 @@ import {
   claimFulfillment, invoicePeriodEnd, invoiceSubscriptionId, invoiceSubscriptionMeta, isoFromUnix, resolveBuyer,
   sendWelcomeOnce, sessionEmail, subscriptionPeriodEnd, swadeMailer, updateFulfillment, welcomeEmail,
 } from "../_shared/paidFulfill.ts";
+import { verifySwadeEventRaw } from "../_shared/swade-site-stripe.ts";
 
 // Payment Link plans (Abagale-approved automatic fulfillment, 2026-11-24). Credits match create-checkout PLANS.
 const LINK_PLANS: Record<string, { tier: string; credits: number; name: string }> = {
@@ -46,20 +47,28 @@ serve(async (req) => {
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2023-10-16" });
     
-    const signature = req.headers.get("stripe-signature");
-    if (!signature) throw new Error("No Stripe signature found");
-    
     const body = await req.text();
-    let event: Stripe.Event;
-
-    try {
-      event = await stripe.webhooks.constructEventAsync(
-        body, signature, webhookSecret, undefined, Stripe.createSubtleCryptoProvider(),
-      );
-      logStep("Webhook signature verified", { eventType: event.type });
-    } catch (err: any) {
-      logStep("Webhook signature verification failed", { error: err.message });
-      return new Response(`Webhook signature verification failed: ${err.message}`, { status: 400 });
+    const swadeSig = req.headers.get("x-swade-signature");
+    const signature = req.headers.get("stripe-signature");
+    let event: any;
+    if (swadeSig) {
+      try { event = await verifySwadeEventRaw("resinglab", body, swadeSig); }
+      catch { return new Response("Invalid signature", { status: 400 }); }
+      logStep("Adapter webhook signature verified", { eventType: event.type });
+    } else {
+      if (!signature) throw new Error("No Stripe signature found");
+      try {
+        event = await stripe.webhooks.constructEventAsync(
+          body, signature, webhookSecret, undefined, Stripe.createSubtleCryptoProvider(),
+        );
+        logStep("Webhook signature verified", { eventType: event.type });
+      } catch (err: any) {
+        logStep("Webhook signature verification failed", { error: err.message });
+        return new Response(`Webhook signature verification failed: ${err.message}`, { status: 400 });
+      }
+      const o = event.data?.object || {};
+      const adapterSite = [o.metadata, o.subscription_details?.metadata, o.parent?.subscription_details?.metadata, o.lines?.data?.[0]?.metadata].some((m: any) => m?.swade_site);
+      if (adapterSite) return new Response(JSON.stringify({ received: true, skipped: "adapter" }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
 
     const supabaseService = createClient(
@@ -137,6 +146,45 @@ serve(async (req) => {
     }
 
     // Handle invoice payment - credit rollover logic
+    // Launch fix 2026-11-25: a failed renewal marks the plan past_due and tells the member once per event.
+    // Access changes stay with customer.subscription.updated, which Stripe sends when the status moves.
+    if (event.type === "invoice.payment_failed") {
+      const invoice = event.data.object as Stripe.Invoice;
+      const subId = invoiceSubscriptionId(invoice);
+      const payloadMeta = invoiceSubscriptionMeta(invoice) ?? {};
+      const sub: any = subId
+        ? (payloadMeta?.app
+          ? { id: subId, metadata: payloadMeta }
+          : await stripe.subscriptions.retrieve(subId).catch(() => ({ id: subId, metadata: payloadMeta })))
+        : null;
+      if (sub?.metadata?.app === "resinglab") {
+        const userId = sub.metadata.user_id || await userForSubscription(supabaseService, subId);
+        if (userId && await claimStripeEvent(supabaseService, event.id, event.type)) {
+          await supabaseService.from("profiles").update({ subscription_status: "past_due" }).eq("id", userId);
+          await supabaseService.from("notifications").insert({
+            user_id: userId,
+            type: "billing",
+            title: "Payment didn't go through",
+            message: "We couldn't charge your card for ReSing Lab. Update your payment method in Profile → Billing to keep your plan.",
+            read: false,
+          }).then(() => {}, (e: unknown) => logStep("Billing notification failed", { error: String(e) }));
+          const to = invoice.customer_email ?? null;
+          if (to) {
+            const link = "https://resinglab.com/profile";
+            await swadeMailer({
+              to,
+              fromName: "ReSing Lab",
+              key: `rl-payment-failed-${event.id}`,
+              subject: "Your ReSing Lab payment didn't go through",
+              text: `We couldn't charge your card for your ReSing Lab plan. Stripe will retry automatically. To keep your plan and credits, update your payment method here: ${link}`,
+              html: `<p>We couldn't charge your card for your ReSing Lab plan. Stripe will retry automatically.</p><p>To keep your plan and credits, <a href="${link}">update your payment method</a>.</p><p>— ReSing Lab</p>`,
+            }).catch((e: unknown) => logStep("Payment-failed email failed", { error: String(e) }));
+          }
+          logStep("Marked subscription past_due after failed payment", { userId, invoice: invoice.id });
+        }
+      }
+    }
+
     if (event.type === "invoice.payment_succeeded") {
       const invoice = event.data.object as Stripe.Invoice;
       const invoiceSubId = invoiceSubscriptionId(invoice);

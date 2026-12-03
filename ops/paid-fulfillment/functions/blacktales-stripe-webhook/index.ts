@@ -6,7 +6,7 @@ import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.96.0";
 import {
   claimFulfillment, invoicePeriodEnd, invoiceSubscriptionId, invoiceSubscriptionMeta, isoFromUnix, lowerEmail,
-  resolveBuyer, reversalCustomer, reversalFromEvent, sendWelcomeOnce, sessionEmail, subscriptionPeriodEnd, swadeMailer, updateFulfillment, welcomeEmail,
+  resolveBuyer, reversalCustomer, reversalFromEvent, reversalModeAllowed, sendWelcomeOnce, sessionEmail, subscriptionPeriodEnd, swadeMailer, updateFulfillment, welcomeEmail,
 } from "../_shared/paidFulfill.ts";
 
 const LISTING_PRICE = "price_1Uf6Gu43OPTHaIwnvlN5g3lE";
@@ -61,7 +61,10 @@ Deno.serve(async (req) => {
     }
 
     const rev = reversalFromEvent(event);
-    if (rev) return await applyListingReversal(db, event, rev, key);
+    if (rev) {
+      if (!reversalModeAllowed(event)) return reply({ received: true, ignored: true, reason: "test_mode_event" });
+      return await applyListingReversal(db, event, rev, key);
+    }
 
     if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
       if (!isListingMeta(obj.metadata) && obj.items?.data?.[0]?.price?.id !== LISTING_PRICE) return reply({ received: true, ignored: true });
@@ -149,6 +152,15 @@ async function applyListingReversal(db: any, event: any, rev: NonNullable<Return
     .eq("stripe_customer_id", customer);
   if (error) throw new Error(`credit_lookup_failed: ${error.message}`);
   if (!credits?.length) return reply({ received: true, ignored: true, reason: "not_a_listing_customer" });
+  // 2026-12-03: a customer with several listing credits cannot be matched to one charge safely. Record it for review
+  // and change nothing, rather than revoking every listing for one refunded charge.
+  if (credits.length > 1) {
+    const reviewKey = `${rev.kind}:${rev.ref}`;
+    const held = await claimFulfillment(db, reviewKey, { offer: "film_listing_reversal", email: credits[0].email, user_id: credits[0].user_id,
+      stripe_event_id: event.id, stripe_customer_id: customer });
+    if (!held.duplicate) await updateFulfillment(db, reviewKey, { status: "needs_review", last_error: "multiple_listing_credits", detail: { kind: rev.kind, credits: credits.map((c: any) => c.id) } });
+    return reply({ received: true, needs_review: true });
+  }
   const ledgerKey = `${rev.kind}:${rev.ref}`;
   const claim = await claimFulfillment(db, ledgerKey, {
     offer: "film_listing_reversal", email: credits[0].email, user_id: credits[0].user_id, stripe_event_id: event.id, stripe_customer_id: customer,

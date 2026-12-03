@@ -4,8 +4,8 @@
 // Finds or creates the buyer, issues the next numbered pass, records the entitlement, emails the buyer.
 import { createClient } from "npm:@supabase/supabase-js@2.96.0";
 import {
-  claimFulfillment, resolveBuyer, reversalFromEvent, reversalStatus, sendWelcomeOnce, sessionEmail, swadeMailer,
-  updateFulfillment, welcomeEmail,
+  claimFulfillment, resolveBuyer, reversalFromEvent, reversalModeAllowed, reversalStatus, sendWelcomeOnce, sessionEmail,
+  swadeMailer, updateFulfillment, welcomeEmail,
 } from "../_shared/paidFulfill.ts";
 
 const reply = (body: unknown, status = 200) =>
@@ -29,7 +29,10 @@ Deno.serve(async (req) => {
   if (!(await verify(raw, req.headers.get("stripe-signature") ?? "", secret))) return reply({ error: "invalid_signature" }, 400);
   const event = JSON.parse(raw);
   const rev = reversalFromEvent(event);
-  if (rev) return await applyReversal(event, rev);
+  if (rev) {
+    if (!reversalModeAllowed(event)) return reply({ received: true, ignored: true, reason: "test_mode_event" });
+    return await applyReversal(event, rev);
+  }
   const session = event?.data?.object;
   if (!["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event?.type) || session?.object !== "checkout.session") {
     return reply({ received: true, ignored: true });

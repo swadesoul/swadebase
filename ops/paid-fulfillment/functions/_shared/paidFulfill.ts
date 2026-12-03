@@ -190,3 +190,12 @@ export async function reversalCustomer(rev: Reversal, stripeKey: string | undefi
 export const reversalStatus: Record<ReversalKind, string> = {
   refund: "refunded", dispute_open: "suspended", dispute_won: "active", dispute_lost: "revoked",
 };
+
+/**
+ * 2026-12-03: refund/dispute handling acts only on live-mode events, so a test-mode event that reaches a live
+ * endpoint can never change a real customer's access. Set STRIPE_REVERSALS_ACCEPT_TEST=1 only on a staging copy.
+ */
+export function reversalModeAllowed(event: any): boolean {
+  if (event?.livemode === true) return true;
+  return (globalThis as any).Deno?.env?.get?.("STRIPE_REVERSALS_ACCEPT_TEST") === "1";
+}

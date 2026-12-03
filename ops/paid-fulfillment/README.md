@@ -32,6 +32,22 @@ Founding Pass events reach the handler through `abg-stripe-router`, which alread
 The VideoSayWhat (`we_1UfISo43OPTHaIwnbAJHRBJy`) and Black Tales (`we_1UfISw43OPTHaIwnjQRkUob7`) endpoints also need
 `charge.refunded`, `charge.dispute.created` and `charge.dispute.closed` added once this code is live.
 
+## 2026-12-03: deployed, with safety fixes and tests
+- Ported onto the live files (which had moved on since 2026-11-24: adapter skip, router core in `abg-_shared/stripe-router-core.ts`,
+  extra VSW prices). Only the reversal code was added; checkout/renewal paths are unchanged.
+- Reversals act only on `livemode: true` events (`reversalModeAllowed`), so a test-mode event can never touch a real customer.
+  A staging copy may set `STRIPE_REVERSALS_ACCEPT_TEST=1`.
+- Black Tales: a customer with more than one listing credit is recorded as `needs_review` instead of revoking every listing.
+- Router: founding-pass refunds/disputes route to `founding-pass-fulfill` (core file).
+- Tests: `tests/reversals_test.ts` — 16 signed test-payload cases (bad/stale signature, test-mode ignored, refund, partial
+  refund, dispute open/won/lost, refund-then-won, resend idempotency, foreign customer, multi-credit hold, no emails).
+  Run: `cd tests && deno test --allow-env --allow-net --allow-read --import-map=import_map.json reversals_test.ts`
+  (needs `functions/swade-_shared` and `functions/vsw-_shared` copied from the server for the VSW import graph).
+- Backup of the pre-deploy files: `/opt/swadebase/backups/payments-reversals-20261203T141048Z/functions-before.tgz`.
+  Rollback: `cd /opt/swadebase/docker/volumes/functions && tar xzf <that tgz>` (new isolates pick it up).
+- STILL TO DO (owner, Stripe dashboard, live mode): add `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`
+  to the VideoSayWhat and Black Tales endpoints listed above. Until then those two never receive reversal events.
+
 ## Deploy
 
 ```sh

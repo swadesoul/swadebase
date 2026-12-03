@@ -7,8 +7,9 @@ import { getErrorMessage } from '../vsw-_shared/error-utils.ts';
 import { sendMail } from '../vsw-_shared/mail.ts';
 import {
   claimFulfillment, invoicePeriodEnd, invoiceSubscriptionId, invoiceSubscriptionMeta, isoFromUnix, lowerEmail,
-  resolveBuyer, reversalCustomer, reversalFromEvent, sendWelcomeOnce, sessionEmail, subscriptionPeriodEnd, updateFulfillment, welcomeEmail, type Mailer,
+  resolveBuyer, reversalCustomer, reversalFromEvent, reversalModeAllowed, sendWelcomeOnce, sessionEmail, subscriptionPeriodEnd, updateFulfillment, welcomeEmail, type Mailer,
 } from '../_shared/paidFulfill.ts';
+import { verifySwadeEventRaw } from '../_shared/swade-site-stripe.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -34,6 +35,9 @@ const TIER_CONFIG: Record<string, { minutes: number; rollover: boolean; name: st
 const PRICE_TO_TIER: Record<string, string> = {
   'price_1Uf6Go43OPTHaIwnmmncIwzA': 'starter',
   'price_1Uf6Gp43OPTHaIwnrcxw10td': 'creator',
+  'price_1Ugc9C43OPTHaIwn6ztutJAx': 'pro',
+  'price_1Ugc9C43OPTHaIwnWlz7Zmx9': 'api',
+  'price_1Ugc9D43OPTHaIwn0ydlNM5M': 'enterprise',
   'price_starter_monthly': 'starter',
   'price_creator_monthly': 'creator',
   'price_pro_monthly': 'pro',
@@ -217,23 +221,36 @@ async function applyVswReversal(event: any, rev: NonNullable<ReturnType<typeof r
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   try {
-    const signature = req.headers.get('stripe-signature');
     const body = await req.text();
-    const webhookSecret = Deno.env.get('VSW_STRIPE_WEBHOOK_SECRET');
-    if (!webhookSecret) {
-      console.error('SECURITY ERROR: VSW_STRIPE_WEBHOOK_SECRET not configured');
-      return json({ error: 'Webhook secret not configured' }, 500);
+    const swadeSig = req.headers.get('x-swade-signature');
+    const signature = req.headers.get('stripe-signature');
+    let event: any;
+    if (swadeSig) {
+      try { event = await verifySwadeEventRaw('videosaywhat', body, swadeSig); }
+      catch { return json({ error: 'Invalid signature' }, 400); }
+    } else {
+      const webhookSecret = Deno.env.get('VSW_STRIPE_WEBHOOK_SECRET');
+      if (!webhookSecret) {
+        console.error('SECURITY ERROR: VSW_STRIPE_WEBHOOK_SECRET not configured');
+        return json({ error: 'Webhook secret not configured' }, 500);
+      }
+      if (!signature) return json({ error: 'Missing signature' }, 400);
+      if (!(await verifyStripeSignature(body, signature, webhookSecret))) {
+        console.error('SECURITY ERROR: Invalid webhook signature');
+        return json({ error: 'Invalid signature' }, 400);
+      }
+      event = JSON.parse(body);
+      const o = event.data?.object || {};
+      const adapterSite = [o.metadata, o.subscription_details?.metadata, o.parent?.subscription_details?.metadata, o.lines?.data?.[0]?.metadata].some((m: any) => m?.swade_site);
+      if (adapterSite) return json({ received: true, skipped: 'adapter' });
     }
-    if (!signature) return json({ error: 'Missing signature' }, 400);
-    if (!(await verifyStripeSignature(body, signature, webhookSecret))) {
-      console.error('SECURITY ERROR: Invalid webhook signature');
-      return json({ error: 'Invalid signature' }, 400);
-    }
-    const event = JSON.parse(body);
-    console.log('SECURITY: Stripe webhook received', { eventType: event.type, eventId: event.id });
+    console.log('SECURITY: Stripe webhook received', { eventType: event.type, eventId: event.id, via: swadeSig ? 'adapter' : 'stripe' });
 
     const rev = reversalFromEvent(event);
-    if (rev) return json(await applyVswReversal(event, rev));
+    if (rev) {
+      if (!reversalModeAllowed(event)) return json({ received: true, ignored: true, reason: 'test_mode_event' });
+      return json(await applyVswReversal(event, rev));
+    }
 
     switch (event.type) {
       case 'checkout.session.completed':
