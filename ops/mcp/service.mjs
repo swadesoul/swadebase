@@ -8,6 +8,7 @@ import {makeActionProviders} from './action-providers.mjs';
 import {makeKnowledge} from './knowledge.mjs';
 import {makeMerch} from './merch.mjs';
 import {makeCosts} from './costs.mjs';
+import {makeLedger} from './ledger.mjs';
 import {PROGRAMS,routePrograms,cleanRequest,safeProgram,requireScope,sha} from './core.mjs';
 const S='swadebase_ops';
 export function makeService({pool,classifier,admitPlan,actionProviders,entryContext}){
@@ -53,11 +54,12 @@ export function makeService({pool,classifier,admitPlan,actionProviders,entryCont
  async function getTask(actor,{task_id}){await guard(actor,'ecosystem:read');const row=(await q(`select id,title,body,status,needs_approval,meta->'plan' plan,created_at,updated_at from ${S}.handoff_log where id=$1 and source='swadebase-mcp' and meta->>'actor_id'=$2`,[task_id,actor.id]))[0];if(!row)throw Object.assign(Error('Task not found for this account.'),{code:'not_found',status:404});return {task:row};}
  const merch=makeMerch({pool,guard});
  const costs=makeCosts({pool,guard});
+ const ledger=makeLedger({pool,guard});
  const studioOverview=makeStudio({pool,guard,costs});
  const actions=makeActions({pool,guard,providers:actionProviders||makeActionProviders()});
  const browser=makeBrowser({pool,guard,owners:(process.env.BROWSER_OWNER_IDS||'').split(',').filter(Boolean)});
  const factory=makeAppFactory({pool,guard,owners:(process.env.BROWSER_OWNER_IDS||'').split(',').filter(Boolean)});
- const methods={...factory,...browser,voiceReply,studioOverview,capabilities,bible,search,askKnowledge,plan,createTask,getTask,merchCatalog:merch.catalog,merchReport:merch.report,costReport:costs.report,rateCards:costs.rateCards};
+ const methods={...factory,...browser,voiceReply,studioOverview,capabilities,bible,search,askKnowledge,plan,createTask,getTask,merchCatalog:merch.catalog,merchReport:merch.report,costReport:costs.report,rateCards:costs.rateCards,ledgerCheckin:ledger.checkin,ledgerRecord:ledger.record};
  const withEntry=fn=>async(actor,args)=>{const result=await fn(actor,args);return {...result,entry_context:currentEntry(actor)};};
  return {...Object.fromEntries(Object.entries(methods).map(([name,fn])=>[name,withEntry(fn)])),actions,enter,currentEntry};
 }
