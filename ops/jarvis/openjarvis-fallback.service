@@ -1,0 +1,28 @@
+[Unit]
+Description=OpenJarvis worker (SWADEBASE fallback when Prada is offline) - loopback only
+After=network-online.target
+
+[Service]
+User=swadeops
+Group=swadeops
+WorkingDirectory=/opt/openjarvis
+Environment=HOME=/var/lib/swadeops/openjarvis
+Environment=OPENJARVIS_HOME=/var/lib/swadeops/openjarvis/home
+Environment=OLLAMA_HOST=http://127.0.0.1:11448
+Environment=JARVIS_SKIP_MODEL_PICK=1
+Environment=JARVIS_SKIP_RUNTIME_PANEL=1
+Environment=JARVIS_NUM_CTX=4096
+EnvironmentFile=/opt/swade-secrets/openjarvis.env
+ExecStart=/opt/openjarvis/.venv/bin/jarvis serve --host 127.0.0.1 --port 8031 --engine ollama --model llama3.2:3b --agent simple
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=20
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+MemoryMax=4G
+CPUQuota=300%
+
+[Install]
+WantedBy=multi-user.target

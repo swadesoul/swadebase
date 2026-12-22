@@ -1,0 +1,21 @@
+[Unit]
+Description=Swade Jarvis fallback worker (takes jobs when Prada is offline or busy)
+After=openjarvis-fallback.service
+Wants=openjarvis-fallback.service
+
+[Service]
+User=swadeops
+Group=swadeops
+WorkingDirectory=/opt/swadebase/ops/jarvis
+EnvironmentFile=/opt/swade-secrets/swadebase-adapters.env
+EnvironmentFile=/opt/swade-secrets/openjarvis.env
+ExecStart=/usr/bin/node /opt/swadebase/ops/jarvis/fallback-worker.mjs
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

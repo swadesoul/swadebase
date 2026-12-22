@@ -162,7 +162,7 @@ Deno.serve(async (req: Request) => {
   const memoryLimitMb = 256
   const workerTimeoutMs = APP_ROUTES[service_name]?.endsWith('/app/videosaywhat') ? 90 * 60 * 1000 : 4 * 60 * 1000
   // Oathloom builds run several long AI calls in the background (EdgeRuntime.waitUntil); 4 minutes killed them mid-build (stuck at 62%).
-  const effectiveWorkerTimeoutMs = service_name === 'oathloom-build' ? 60 * 60 * 1000 : workerTimeoutMs
+  const effectiveWorkerTimeoutMs = service_name === 'oathloom-build' ? 60 * 60 * 1000 : service_name === 'swade-brain-gateway' ? 30 * 60 * 1000 : workerTimeoutMs
   const noModuleCache = false
   const importMapPath = null
   const envVarsObj = Deno.env.toObject()
