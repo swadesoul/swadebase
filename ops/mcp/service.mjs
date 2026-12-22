@@ -9,6 +9,7 @@ import {makeKnowledge} from './knowledge.mjs';
 import {makeMerch} from './merch.mjs';
 import {makeCosts} from './costs.mjs';
 import {makeLedger} from './ledger.mjs';
+import {makeResearch} from './research.mjs';
 import {PROGRAMS,routePrograms,cleanRequest,safeProgram,requireScope,sha} from './core.mjs';
 const S='swadebase_ops';
 export function makeService({pool,classifier,admitPlan,actionProviders,entryContext}){
@@ -55,11 +56,12 @@ export function makeService({pool,classifier,admitPlan,actionProviders,entryCont
  const merch=makeMerch({pool,guard});
  const costs=makeCosts({pool,guard});
  const ledger=makeLedger({pool,guard});
+ const research=makeResearch({guard});
  const studioOverview=makeStudio({pool,guard,costs});
  const actions=makeActions({pool,guard,providers:actionProviders||makeActionProviders()});
  const browser=makeBrowser({pool,guard,owners:(process.env.BROWSER_OWNER_IDS||'').split(',').filter(Boolean)});
  const factory=makeAppFactory({pool,guard,owners:(process.env.BROWSER_OWNER_IDS||'').split(',').filter(Boolean)});
- const methods={...factory,...browser,voiceReply,studioOverview,capabilities,bible,search,askKnowledge,plan,createTask,getTask,merchCatalog:merch.catalog,merchReport:merch.report,costReport:costs.report,rateCards:costs.rateCards,ledgerCheckin:ledger.checkin,ledgerRecord:ledger.record};
+ const methods={...factory,...browser,voiceReply,studioOverview,capabilities,bible,search,askKnowledge,plan,createTask,getTask,merchCatalog:merch.catalog,merchReport:merch.report,costReport:costs.report,rateCards:costs.rateCards,ledgerCheckin:ledger.checkin,ledgerRecord:ledger.record,godseyeTools:research.godseyeTools,godseye:research.godseye,researchRecent:research.researchRecent};
  const withEntry=fn=>async(actor,args)=>{const result=await fn(actor,args);return {...result,entry_context:currentEntry(actor)};};
  return {...Object.fromEntries(Object.entries(methods).map(([name,fn])=>[name,withEntry(fn)])),actions,enter,currentEntry};
 }
