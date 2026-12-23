@@ -42,5 +42,25 @@ export function makeJarvis({pool, guard, pollMs = 1500}) {
     return {job: shape(row), workers: await workers()};
   }
 
-  return {jarvisAsk: ask, jarvisJob: job};
+  /**
+   * Fast lane for live voice (2026-12-22): only when Prada is online. Queues a top-priority job and waits at most
+   * waitMs (voice budget). Returns {answer, model} or null; a job nobody picked up in time is canceled.
+   */
+  async function quickAnswer({system = null, prompt, maxTokens = 80, waitMs = 1400, requestedBy = 'voice'}) {
+    const [p] = await q(`select enabled, extract(epoch from now()-last_heartbeat) as age from ${S}.jarvis_workers where name='prada'`);
+    if (!p?.enabled || p.age == null || Number(p.age) > 120) return null;
+    const [row] = await q(`insert into ${S}.jarvis_jobs (prompt, system_prompt, max_tokens, priority, requested_by, source)
+      values ($1,$2,$3,0,$4,'voice') returning id`, [String(prompt).slice(0, 20000), system ? String(system).slice(0, 8000) : null, Math.min(Math.max(1, maxTokens | 0), 400), requestedBy]);
+    const deadline = Date.now() + waitMs;
+    while (Date.now() < deadline) {
+      await sleep(Math.min(100, pollMs));
+      const [j] = await q(`select status, worker, model, result from ${S}.jarvis_jobs where id=$1`, [row.id]);
+      if (j?.status === 'done' && String(j.result || '').trim()) return {answer: String(j.result).trim(), model: `jarvis/${j.worker}/${j.model}`};
+      if (j?.status === 'failed' || j?.status === 'canceled') return null;
+    }
+    await q(`update ${S}.jarvis_jobs set status='canceled', finished_at=now(), error='voice budget passed' where id=$1 and status='queued'`, [row.id]);
+    return null;
+  }
+
+  return {jarvisAsk: ask, jarvisJob: job, quickAnswer};
 }

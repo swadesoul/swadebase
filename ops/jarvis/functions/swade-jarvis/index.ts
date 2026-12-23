@@ -44,7 +44,7 @@ async function claim(worker: string, waitMs = 0) {
                   order by priority, created_at for update skip locked limit 1)
       returning id, prompt, system_prompt, agent, heavy, max_tokens, attempts`;
     if (job || Date.now() >= deadline) return { job: job ?? null, heavy_window: heavyOk };
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 100)); // 100 ms: live voice has a 1.5 s budget
   }
 }
 

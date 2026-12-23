@@ -29,7 +29,9 @@ export function makeService({pool,classifier,admitPlan,actionProviders,entryCont
  }
  const knowledge=makeKnowledge({pool,guard,referenceContext:currentEntry,readReference:path=>entry.readReference(path)});
  const search=(actor,args)=>knowledge.search(actor,args);
- const voiceReply=makeVoiceReply({guard,search:(actor,args)=>knowledge.searchForAnswers(actor,args)});
+ // Voice: Jarvis on Prada first (2026-12-22); the CPU Ollama backup now points at the running local model port.
+ const voiceJarvis=makeJarvis({pool,guard});
+ const voiceReply=makeVoiceReply({guard,search:(actor,args)=>knowledge.searchForAnswers(actor,args),askJarvis:voiceJarvis.quickAnswer,localUrl:process.env.VOICE_LOCAL_OLLAMA_URL||'http://127.0.0.1:11448'});
  const askKnowledge=(actor,args)=>knowledge.ask(actor,args);
  async function plan(actor,{request,rules_only=false}){
   await guard(actor,'operator:plan');request=cleanRequest(request);const context=await bible(actor,{program:'swadebase'});
