@@ -1,0 +1,11 @@
+2a3
+> import {parseWorld, worldCommand} from "./brainiak-world.mjs";
+89a91,98
+>   }
+>   // World (God's Eye) and 30-day Research: Business and Enterprise plans (checked server-side in worldCommand).
+>   const w = parseWorld(input);
+>   if (w) {
+>     const wu = await getChatGPTUser();
+>     const out = await worldCommand({kind: w.kind, content: w.content, userId: wu && wu.userId, cfg: env, aiAccess});
+>     if (out.mode === w.kind) await receipt(workspace, w.kind === "world" ? "World briefing" : "30-day research", "Answered from live public data.", "completed", channel);
+>     return out;

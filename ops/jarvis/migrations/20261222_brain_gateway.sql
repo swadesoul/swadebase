@@ -28,3 +28,6 @@ insert into swadebase_ops.brain_gateway_callers (name, token_sha256)
   values ('sssbrain', 'ec60e7bc342c3cb83191d76d590d8e2c64b8fd5e976877b4a1811577fab66d7a')
   on conflict (name) do update set token_sha256 = excluded.token_sha256;
 commit;
+-- 2026-12-22 later: per-caller upstream + Brainiak caller (token stored as SHA-256 only)
+alter table swadebase_ops.brain_gateway_callers add column if not exists upstream_base text not null default 'https://api.openai.com/v1' check (upstream_base ~ '^https://');
+-- insert brainiak caller: upstream https://swadebase.cloud/adapters/api/llm/v1, fallback MiniMaxAI/MiniMax-M3.1-Flash, jarvis_wait_ms 12000

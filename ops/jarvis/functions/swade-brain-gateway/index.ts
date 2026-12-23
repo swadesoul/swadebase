@@ -12,13 +12,14 @@ const OPENAI = 'https://api.openai.com/v1';
 const PRADA_FRESH_S = 120;
 const FORWARD_HEADERS = ['authorization', 'content-type', 'accept', 'openai-beta', 'openai-organization', 'openai-project'];
 
-type Caller = { name: string; jarvis_alias: string; fallback_model: string; jarvis_wait_ms: number };
+// upstream_base: where non-Jarvis traffic goes for this caller (OpenAI for SSS Brain; SWADEBASE's own LLM adapter for Brainiak).
+type Caller = { name: string; jarvis_alias: string; fallback_model: string; jarvis_wait_ms: number; upstream_base: string };
 
 async function caller(req: Request): Promise<Caller | null> {
   const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
   if (!token) return null;
   const h = await sha256Hex(token);
-  const rows = await db()`select name, token_sha256, jarvis_alias, fallback_model, jarvis_wait_ms
+  const rows = await db()`select name, token_sha256, jarvis_alias, fallback_model, jarvis_wait_ms, upstream_base
     from swadebase_ops.brain_gateway_callers where enabled`;
   const row = rows.find((r) => timingSafeEqual(h, String(r.token_sha256)));
   return row ? (row as unknown as Caller) : null;
@@ -29,10 +30,10 @@ function log(c: string, path: string, model: string | undefined, routed: string,
     values (${c}, ${path}, ${model ?? null}, ${routed}, ${reason}, ${ms}, ${status})`.catch(() => {});
 }
 
-async function toOpenAI(req: Request, path: string, body: BodyInit | null): Promise<Response> {
+async function toOpenAI(req: Request, path: string, body: BodyInit | null, base: string = OPENAI): Promise<Response> {
   const headers = new Headers();
   for (const k of FORWARD_HEADERS) { const v = req.headers.get(k); if (v) headers.set(k, v); }
-  const r = await fetch(`${OPENAI}/${path}${new URL(req.url).search}`, { method: req.method, headers, body, signal: req.signal });
+  const r = await fetch(`${base.replace(/\/+$/, '')}/${path}${new URL(req.url).search}`, { method: req.method, headers, body, signal: req.signal });
   const out = new Headers();
   for (const k of ['content-type', 'cache-control', 'x-request-id', 'openai-processing-ms']) { const v = r.headers.get(k); if (v) out.set(k, v); }
   return new Response(r.body, { status: r.status, headers: out });
@@ -79,15 +80,15 @@ Deno.serve(async (req) => {
         if (a) { log(c.name, path, body.model, 'jarvis:prada', null, Date.now() - t0, 200); return completionResponse(body, a.text, a.model); }
         reason = 'jarvis_slow_or_failed';
       }
-      const r = await toOpenAI(req, path, JSON.stringify(fallbackBody(body, c.fallback_model)));
+      const r = await toOpenAI(req, path, JSON.stringify(fallbackBody(body, c.fallback_model)), c.upstream_base);
       log(c.name, path, body.model, 'openai-fallback', reason, Date.now() - t0, r.status);
       return r;
     }
-    const r = await toOpenAI(req, path, raw);
+    const r = await toOpenAI(req, path, raw, c.upstream_base);
     log(c.name, path, body.model, 'openai', null, Date.now() - t0, r.status);
     return r;
   }
-  const r = await toOpenAI(req, path, req.method === 'GET' || req.method === 'HEAD' ? null : await req.arrayBuffer());
+  const r = await toOpenAI(req, path, req.method === 'GET' || req.method === 'HEAD' ? null : await req.arrayBuffer(), c.upstream_base);
   log(c.name, path, undefined, 'openai', null, Date.now() - t0, r.status);
   return r;
 });
