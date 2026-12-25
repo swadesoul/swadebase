@@ -1,5 +1,8 @@
 # Docker image version updates in docker-compose.yml
 
+## 2026-12-25
+- supabase/gotrue:v2.200.0 (prev supabase/gotrue:v2.189.0)
+
 ## 2026-08-03
 - supabase/studio:2026.08.03-sha-022b374 (prev supabase/studio:2026.07.07-sha-a6a04f2)
 - kong/kong:3.9.3 (prev kong/kong:3.9.1)
