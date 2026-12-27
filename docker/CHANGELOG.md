@@ -13,6 +13,12 @@ See per-service updates below for details. Only the most important changes relev
 ## Unreleased
 - Self-hosted Supabase: Envoy becomes the default API gateway (breaking change) [#48048](https://github.com/orgs/supabase/discussions/48048) (PR [#48153](https://github.com/supabase/supabase/pull/48153))
 
+### Auth
+- Updated to `v2.200.0` - [Changelog](https://github.com/supabase/auth/blob/master/CHANGELOG.md) | [Release](https://github.com/supabase/auth/releases/tag/v2.200.0)
+ - Fixed a **security** issue: account takeover in partially-confirmed accounts - [GHSA-r7g6-jjgr-mh3q](https://github.com/supabase/auth/security/advisories/GHSA-r7g6-jjgr-mh3q) (patched in `v2.199.0`)
+ - Fixed a **security** issue in OAuth 2.1 / OIDC token validation - [GHSA-3vm6-7667-4q5h](https://github.com/supabase/auth/security/advisories/GHSA-3vm6-7667-4q5h) (patched in `v2.200.0`)
+ - Auth applies additive `auth` schema migrations on container start. No new required environment variables.
+
 ---
 
 ## [0.7.2](https://github.com/supabase/supabase/releases/tag/self-hosted/v0.7.2) - 2026-08-04
