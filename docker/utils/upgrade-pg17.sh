@@ -60,7 +60,7 @@ PG17_SCRIPTS_REF="17.6.1.063"
 # the compose files). Keep in sync with the db image in docker-compose.yml (and
 # docker-compose.pg17.yml). Used for pulling, chowning data/db-config to the
 # target's postgres UID, and running the post-upgrade migrations.
-PG17_TARGET_IMAGE="supabase/postgres:17.6.1.136"
+PG17_TARGET_IMAGE="supabase/postgres:17.12.0.013"
 
 DB_CONTAINER="supabase-db"
 UPGRADE_CONTAINER="supabase-pg-upgrade"

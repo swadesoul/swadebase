@@ -13,6 +13,9 @@ See per-service updates below for details. Only the most important changes relev
 ## Unreleased
 - Self-hosted Supabase: Envoy becomes the default API gateway (breaking change) [#48048](https://github.com/orgs/supabase/discussions/48048) (PR [#48153](https://github.com/supabase/supabase/pull/48153))
 
+### Postgres
+- Updated the default image to `supabase/postgres:17.12.0.013` (from `17.6.1.136`). This is a same-major minor bump (PostgreSQL 17.6 → 17.12) that patches [CVE-2026-6460](https://www.postgresql.org/support/security/CVE-2026-6460/). Dump/restore is not required. Recreate only the `db` container after a full backup. See PostgreSQL [17.12 release notes](https://www.postgresql.org/docs/release/17.12/) for recommended `REINDEX` checks and a fresh full backup if incremental backups are used.
+
 ### Auth
 - Updated to `v2.200.0` - [Changelog](https://github.com/supabase/auth/blob/master/CHANGELOG.md) | [Release](https://github.com/supabase/auth/releases/tag/v2.200.0)
  - Fixed a **security** issue: account takeover in partially-confirmed accounts - [GHSA-r7g6-jjgr-mh3q](https://github.com/supabase/auth/security/advisories/GHSA-r7g6-jjgr-mh3q) (patched in `v2.199.0`)
