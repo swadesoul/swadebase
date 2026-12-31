@@ -37,7 +37,7 @@ The base image is Alpine Linux, but the Postgres binaries and every bundled exte
 The tag starts with the Postgres version followed by Supabase's own release numbers. Extension ABI is stable across a major version - but if a future Supabase Postgres image bumps its `glibc`, re-check the rule in point 2. You can read the image's `glibc` version with:
 
 ```sh
-docker run --rm --entrypoint sh supabase/postgres:17.6.1.136 -c \
+docker run --rm --entrypoint sh supabase/postgres:17.12.0.013 -c \
   'ls -d /nix/store/*glibc-2.*-* 2>/dev/null | grep -oE "glibc-2\.[0-9]+" | sort -uV | tail -1'
 ```
 
@@ -46,7 +46,7 @@ docker run --rm --entrypoint sh supabase/postgres:17.6.1.136 -c \
 ## Prerequisites
 
 - Docker installed and running
-- The exact `supabase/postgres` tag your deployment uses. For example, `supabase/postgres:17.6.1.136`
+- The exact `supabase/postgres` tag your deployment uses. For example, `supabase/postgres:17.12.0.013`
 - Extension source that builds with standard [PGXS](https://www.postgresql.org/docs/current/extend-pgxs.html)
 
 <Admonition type="caution">
@@ -65,7 +65,7 @@ The example below builds [`pg_uuidv7`](https://github.com/fboulnois/pg_uuidv7) c
 
 ```dockerfile name=Dockerfile
 # syntax=docker/dockerfile:1
-ARG SUPABASE_POSTGRES_TAG=17.6.1.136
+ARG SUPABASE_POSTGRES_TAG=17.12.0.013
 ARG PG_MAJOR=17
 
 # --- Builder: glibc image matching the Postgres major version ---
@@ -129,9 +129,9 @@ Build against the tag you run in production so the runtime and major version mat
 
 ```sh
 docker build \
-  --build-arg SUPABASE_POSTGRES_TAG=17.6.1.136 \
+  --build-arg SUPABASE_POSTGRES_TAG=17.12.0.013 \
   --build-arg PG_MAJOR=17 \
-  -t supabase-postgres-custom:17.6.1.136 \
+  -t supabase-postgres-custom:17.12.0.013 \
   .
 ```
 
@@ -141,7 +141,7 @@ Point the `db` service at your custom image in `docker-compose.yml`:
 
 ```yaml name=docker-compose.yml
 db:
-  image: supabase-postgres-custom:17.6.1.136
+  image: supabase-postgres-custom:17.12.0.013
   # ...leave the rest of the service definition unchanged
 ```
 

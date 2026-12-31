@@ -1,5 +1,8 @@
 # Docker image version updates in docker-compose.yml
 
+## 2026-12-31
+- supabase/postgres:17.12.0.013 (prev supabase/postgres:17.6.1.136)
+
 ## 2026-12-25
 - supabase/gotrue:v2.200.0 (prev supabase/gotrue:v2.189.0)
 
