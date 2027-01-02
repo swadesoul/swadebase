@@ -1,6 +1,6 @@
 # SWADEBASE Motion Studio — PRD and System Bible
 
-Owner: Swade Soul Enterprise LLC · Status: built on branch `feat/motion-studio`, not yet deployed · Date: 2026-10-26
+Owner: Swade Soul Enterprises LLC · Status: built on branch `feat/motion-studio`, not yet deployed · Date: 2026-10-26
 
 ## Quality standard (default)
 Added 2026-10-28 per Harold. Every new Motion Studio job (any mode, style, template, Audivid or PET MUZIK render) defaults to the cinematic, high-end bar in [`CINEMATIC_STANDARD.md`](CINEMATIC_STANDARD.md): professional grade, depth of field and parallax, eased camera moves, premium typography, -14 LUFS audio, 1080p minimum (4K-capable), 24/30 fps, plus a pre-render QA checklist. Kinetta prefers styles graded meets, then close, in [`CINEMATIC_AUDIT_2026-10-28.md`](CINEMATIC_AUDIT_2026-10-28.md) (grades come from style definitions; no previews rendered yet).

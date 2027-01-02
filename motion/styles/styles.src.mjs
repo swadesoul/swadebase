@@ -1,5 +1,5 @@
 // SWADEBASE Motion Library — source of truth for the 86 motion-graphic styles.
-// Original style specifications written for Swade Soul Enterprise LLC.
+// Original style specifications written for Swade Soul Enterprises LLC.
 // Category taxonomy mirrors Futurepedia's AI Style Atlas (86 styles / 14 categories)
 // so the two can be compared; `atlas` marks the 15 styles whose public Atlas entry
 // (#NN) was used as a visual reference. No Atlas prompt text is reproduced here.

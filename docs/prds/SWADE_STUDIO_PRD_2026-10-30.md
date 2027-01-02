@@ -49,7 +49,7 @@ Existing chat, routed through OmniRoute local-first. AC: an answer streams; a pr
 
 ### 5.4 Documents & contracts
 - Docs: chat to outline to full document, edited in place; export **DOCX and PDF** (server-side; pandoc or docx library), plus Markdown.
-- Contracts: template library seeded with consulting retainer, project/SOW, NDA (mutual, one-way), revenue share, licensing (music/IP), equity/advisor letter, sponsorship, white-label/client services (ATTOBAHN-style), creator agreement (Black Tales). Variable form (parties, entity default **Swade Soul Enterprise LLC**, fees, term, state = Texas default); clause library; version history with diffs.
+- Contracts: template library seeded with consulting retainer, project/SOW, NDA (mutual, one-way), revenue share, licensing (music/IP), equity/advisor letter, sponsorship, white-label/client services (ATTOBAHN-style), creator agreement (Black Tales). Variable form (parties, entity default **Swade Soul Enterprises LLC**, fees, term, state = Texas default); clause library; version history with diffs.
 - Every contract carries "Draft — not legal advice; attorney review recommended" until Swade marks it final. **Never sent externally without founder approval.** Later: e-signature via self-hosted Documenso (open source).
 - AC: "retainer for X at $Y/month" produces a DOCX that opens cleanly in Word/Pages on iPad, with a correct variables table and version 1 saved.
 

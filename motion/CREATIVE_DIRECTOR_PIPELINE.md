@@ -1,6 +1,6 @@
 # Motion Studio Creative Director Pipeline — "Auteur" (spec for Harold's approval)
 
-Owner: Swade Soul Enterprise LLC · Requested by Harold "hDub" Whaley · Date: 2026-10-28 · Status: **PROPOSAL. Not built. No template, style, renderer, database or service change has been made.**
+Owner: Swade Soul Enterprises LLC · Requested by Harold "hDub" Whaley · Date: 2026-10-28 · Status: **PROPOSAL. Not built. No template, style, renderer, database or service change has been made.**
 
 Related: `CINEMATIC_STANDARD.md` (the bar), `CINEMATIC_AUDIT_2026-10-28.md` (grades), `ELEVATION_LAYERS.md` (per-style elevation blocks), `MOTION_STUDIO.md` (the system).
 

@@ -25,7 +25,7 @@ EH = {**UA, 'X-API-Key': AKEY, 'Host': 'radio.themaestroradio.com', 'X-Forwarded
 MIN_LEAD = 75          # seconds before the break is sent to the player; below this we leave it alone
 NOT_MUSIC = re.compile(r'^(AI DJ:|Maestro DJ Spots|Commercials & Promos)', re.I)
 PAID_ALBUM = 'Paid Promotion · Maestro Radio'
-NOT_MUSIC_ARTIST = {'maestro radio', 'maestro commercials', 'swade soul enterprise'}
+NOT_MUSIC_ARTIST = {'maestro radio', 'maestro commercials', 'swade soul enterprises', 'swade soul enterprise'}
 
 def db(m, path, body=None):
     r = requests.request(m, 'http://127.0.0.1:18000/rest/v1/' + path, headers=DBH, json=body, timeout=30); r.raise_for_status(); return r.json() if r.text else None
