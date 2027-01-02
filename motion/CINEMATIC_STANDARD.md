@@ -1,6 +1,6 @@
 # SWADEBASE Motion Studio — Cinematic Standard v1 (default)
 
-Owner: Swade Soul Enterprise LLC · Set by Harold "hDub" Whaley · Date: 2026-10-28 · Status: **standing default for every new Motion Studio job**
+Owner: Swade Soul Enterprises LLC · Set by Harold "hDub" Whaley · Date: 2026-10-28 · Status: **standing default for every new Motion Studio job**
 
 Harold comes from the entertainment industry. Every motion-graphics video SWADEBASE makes is expected to look like a title sequence, trailer or broadcast promo, not a slideshow. This document is the bar. It is written so a person, Kinetta, Auteur (see `CREATIVE_DIRECTOR_PIPELINE.md`) or a QA script can check each item yes/no.
 
